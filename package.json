@@ -2,6 +2,7 @@
   "name": "nado",
   "productName": "NADO",
   "version": "0.2.0",
+  "license": "MIT",
   "private": true,
   "description": "NADO(Novel Assistant for Drafting & Outlining) — 내 컴퓨터의 Claude Code와 함께 쓰는 맥용 소설 제작 도우미",
   "homepage": "https://github.com/sepiro2000/nado",

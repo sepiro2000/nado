@@ -97,7 +97,7 @@ Node.js 22.12 이상이 필요합니다.
 - 구독 사용량 한도는 "일반적인 개인 사용"을 전제로 합니다.
 - 만든 글에는 Anthropic [사용 정책](https://www.anthropic.com/legal/aup)이 적용됩니다. 공모전이나 출판사처럼 AI의 도움을 받았다는 사실을 밝혀야 하는 곳이 있으니 해당 규정을 확인하세요.
 
-NADO는 Anthropic과 관계없는 비공식 프로젝트입니다. Claude와 Claude Code는 Anthropic의 상표입니다.
+NADO는 Anthropic과 관계없는 비공식 오픈소스 프로젝트입니다. Claude와 Claude Code는 Anthropic의 상표입니다.
 
 ## 개인정보와 보안
 
@@ -161,4 +161,4 @@ test/                       단위·종단 간 테스트, 가짜 claude
 
 ## 라이선스
 
-(미정)
+[MIT](LICENSE). 누구나 자유롭게 쓰고, 고치고, 다시 배포할 수 있습니다. 저작권 표시와 라이선스 문구만 함께 남겨 주세요.
