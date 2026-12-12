@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>NADO</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="show-home">
+
+<header id="titlebar">
+  <div class="tb-side tb-left">
+    <button type="button" id="tb-home" class="tb-btn" title="홈 (⇧⌘H)">홈</button>
+    <button type="button" id="tb-sidebar" class="tb-btn work-only" title="목차 보이기/숨기기 (⌥⌘S)">목차</button>
+  </div>
+  <div id="tb-title" class="tb-title">NADO</div>
+  <div class="tb-side tb-right">
+    <span id="save-state" class="save-state work-only" role="status" aria-live="polite"></span>
+    <button type="button" id="tb-focus" class="tb-btn work-only" title="집중 모드 (⇧⌘F)">집중</button>
+    <button type="button" id="tb-ai" class="tb-btn work-only" title="함께 쓰기 패널 (⌘\)">함께 쓰기</button>
+    <button type="button" id="tb-settings" class="tb-btn" title="설정 (⌘,)">설정</button>
+  </div>
+</header>
+
+<!-- 홈 -->
+<section id="home-view" class="home" aria-label="홈">
+  <div class="home-inner">
+    <h1 class="brand">NADO <span class="brand-sub">소설 제작 도우미</span></h1>
+    <p class="muted tagline">직접 쓰는 글쓰기 앱에, 함께 쓰는 AI를 더했습니다.</p>
+    <div class="tiles">
+      <button type="button" id="home-blank" class="tile">
+        <span class="tile-art"><span></span></span>
+        <strong>빈 문서</strong>
+        <span class="muted small">처음부터 직접 씁니다</span>
+      </button>
+      <button type="button" id="home-story" class="tile story">
+        <span class="tile-art"><span></span></span>
+        <strong>AI와 함께 소설 쓰기</strong>
+        <span class="muted small">설정을 적으면 짧은 단편 초고를 쓰고, 거기서부터 함께 고쳐 나갑니다</span>
+      </button>
+      <button type="button" id="home-open" class="tile open">
+        <span class="tile-art"><span></span></span>
+        <strong>열기…</strong>
+        <span class="muted small">폴더에 있는 작품을 엽니다</span>
+      </button>
+    </div>
+    <div id="home-status" class="status-card" hidden></div>
+    <h2 class="section-title">최근 작품</h2>
+    <ul id="work-list" class="work-list"></ul>
+    <p id="work-empty" class="empty" hidden>아직 작품이 없습니다. 위에서 「빈 문서」나 「AI와 함께 소설 쓰기」로 시작해 보세요.</p>
+    <p class="muted small">작품은 <span id="library-path" class="path"></span> 폴더에 평범한 파일로 저장됩니다.</p>
+  </div>
+</section>
+
+<!-- 작업실 -->
+<section id="work-view" class="work" aria-label="작업실">
+  <aside id="sidebar">
+    <div class="sb-head">
+      <input id="work-title" class="work-title" maxlength="200" aria-label="작품 제목" placeholder="작품 제목">
+      <textarea id="work-logline" class="work-logline" rows="2" maxlength="2000" placeholder="한두 문장 소개" aria-label="작품 소개"></textarea>
+    </div>
+    <nav class="sb-nav">
+      <button type="button" id="nav-bible" class="nav-item">설정집</button>
+      <div class="nav-label"><span>장</span><button type="button" id="add-chapter" class="icon-btn" title="새 장 (⌥⌘N)" aria-label="새 장">＋</button></div>
+      <ol id="chapter-list" class="chapter-list"></ol>
+    </nav>
+    <div class="sb-foot">
+      <button type="button" id="sb-reveal" class="link-btn">Finder에서 보기</button>
+    </div>
+  </aside>
+
+  <div id="editor-pane">
+    <div id="format-bar" class="format-bar" role="toolbar" aria-label="서식">
+      <select id="fmt-font" aria-label="글꼴" title="글꼴">
+        <option value="serif">명조</option>
+        <option value="sans">고딕</option>
+      </select>
+      <select id="fmt-size" aria-label="글자 크기" title="글자 크기">
+        <option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="20">20</option><option value="22">22</option>
+      </select>
+      <select id="fmt-line" aria-label="줄 간격" title="줄 간격">
+        <option value="1.6">줄 간격 1.6</option><option value="1.8">줄 간격 1.8</option><option value="2">줄 간격 2.0</option><option value="2.2">줄 간격 2.2</option>
+      </select>
+      <label class="check" title="종이 한 장처럼 보기"><input type="checkbox" id="fmt-page"> 페이지 보기</label>
+      <span class="spacer"></span>
+      <button type="button" id="fb-find" class="fb-btn" title="찾기 (⌘F)">찾기</button>
+      <button type="button" id="fb-export" class="fb-btn" title="내보내기 (⇧⌘E)">내보내기</button>
+    </div>
+    <div id="find-bar" class="find-bar" hidden>
+      <input id="find-input" placeholder="찾기" aria-label="찾을 말">
+      <span id="find-count" class="muted small"></span>
+      <button type="button" id="find-prev" class="icon-btn" title="이전 (Shift+Enter)" aria-label="이전">↑</button>
+      <button type="button" id="find-next" class="icon-btn" title="다음 (Enter)" aria-label="다음">↓</button>
+      <button type="button" id="find-close" class="icon-btn" title="닫기 (esc)" aria-label="찾기 닫기">✕</button>
+    </div>
+    <div id="editor-scroll" class="editor-scroll">
+      <div class="page">
+        <div class="doc-head">
+          <input id="chapter-title" class="chapter-title" maxlength="200" placeholder="장 제목" aria-label="장 제목">
+          <details id="note-box" class="note-box">
+            <summary>장 메모 <span class="muted small">— 이 장에서 일어날 일. AI가 쓸 때 참고합니다</span></summary>
+            <textarea id="chapter-note" rows="3" maxlength="5000" aria-label="장 메모"></textarea>
+          </details>
+          <p id="bible-hint" class="muted small" hidden>인물, 세계관, 규칙, 말투처럼 작품 내내 지켜야 할 것을 적어 두세요. AI는 모든 요청에서 설정집을 함께 읽습니다.</p>
+        </div>
+        <div id="live-banner" class="live-banner" role="status" hidden>
+          <span class="dot"></span><span id="live-text">AI가 이 장을 쓰고 있습니다. 다 쓰면 바로 고칠 수 있어요.</span>
+          <button type="button" id="live-stop" class="small-btn">중단</button>
+        </div>
+        <textarea id="editor" class="editor" spellcheck="false" aria-label="원고"></textarea>
+      </div>
+    </div>
+    <footer id="statusbar" class="statusbar"><span id="count"></span><span id="sel-count"></span></footer>
+  </div>
+
+  <aside id="ai-panel" aria-label="함께 쓰기">
+    <div class="ai-head">
+      <strong>함께 쓰기</strong>
+      <span id="ai-pill" class="pill"></span>
+    </div>
+    <div id="ai-notice" class="notice" hidden></div>
+    <div id="story-card" class="story-card" hidden></div>
+
+    <div class="ask-box">
+      <textarea id="ai-instruction" rows="3" maxlength="2000" placeholder="AI에게 부탁할 내용을 적으세요.&#10;예) 결말을 반전으로 바꿔 줘" aria-label="부탁할 내용"></textarea>
+      <div class="chips-wrap">
+        <span id="chips-label" class="muted tiny"></span>
+        <div id="ai-chips" class="chips"></div>
+      </div>
+      <div class="ai-grid">
+        <button type="button" data-task="rewrite" title="선택한 부분을 부탁대로 고칩니다 (⌘E)">선택 부분 고치기<kbd>⌘E</kbd></button>
+        <button type="button" data-task="revise" title="이 장 전체를 부탁대로 고쳐 씁니다">이 장 전체 고치기</button>
+        <button type="button" data-task="continue" title="커서 위치에서 이어 씁니다 (⌘J)">커서에서 이어 쓰기<kbd>⌘J</kbd></button>
+        <button type="button" data-task="next" title="마지막 장 뒤에 새 장을 이어 씁니다">다음 장 이어 쓰기</button>
+      </div>
+      <div class="row space">
+        <span class="muted tiny">Enter로 묻기<br>Shift+Enter로 줄바꿈</span>
+        <div class="row gap">
+          <div class="seg" role="radiogroup" aria-label="이어 쓰기 분량">
+            <label title="한두 문단"><input type="radio" name="ai-length" value="short" checked> 짧게</label>
+            <label title="여러 문단"><input type="radio" name="ai-length" value="long"> 길게</label>
+          </div>
+          <button type="button" data-task="ask" title="작품과 원고를 아는 편집자에게 묻습니다 (⌘K)">묻기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ai-output" class="ai-output" hidden>
+      <div class="row space">
+        <span id="ai-progress" class="ai-progress"></span>
+        <button type="button" id="ai-cancel" class="small-btn danger" hidden>중단 <kbd>⌘.</kbd></button>
+      </div>
+      <div id="ai-text" class="ai-text"></div>
+      <div id="ai-extra"></div>
+      <div id="ai-actions" class="row gap wrap"></div>
+    </div>
+
+    <details class="more">
+      <summary>더 보기</summary>
+      <div class="ai-grid">
+        <button type="button" data-task="draft" title="장 메모를 바탕으로 이 장의 초안을 씁니다">이 장 초안</button>
+        <button type="button" data-task="draftAll" title="비어 있는 장들의 초안을 차례로 씁니다">빈 장 모두 초안</button>
+        <button type="button" data-task="check" title="설정집·앞 장과 어긋나는 곳을 찾습니다">설정 점검</button>
+        <button type="button" data-task="summarize" title="이 장을 요약하고 설정집에 넣을 사실을 뽑습니다">장 요약</button>
+      </div>
+    </details>
+
+    <div class="ai-foot">
+      <div id="ai-quota" class="quota" hidden></div>
+      <p class="muted tiny">글은 내 컴퓨터의 Claude Code로 생성됩니다. 이 앱은 Anthropic과 관계없는 비공식 앱이며, 생성 결과에는 Anthropic 이용 정책이 적용됩니다.</p>
+    </div>
+  </aside>
+</section>
+
+<!-- 새 문서 -->
+<dialog id="dlg-new" class="dialog">
+  <form id="form-new">
+    <h2>새 문서</h2>
+    <label>제목 <input name="title" maxlength="200" placeholder="제목 없는 소설"></label>
+    <label>한두 문장 소개 <span class="muted small">(선택)</span><textarea name="logline" rows="2" maxlength="2000"></textarea></label>
+    <div class="row end gap">
+      <button type="button" class="js-close">취소</button>
+      <button type="submit" class="primary">만들기</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- AI와 함께 소설 쓰기 -->
+<dialog id="dlg-plan" class="dialog wide">
+  <div id="plan-form-wrap">
+    <form id="form-plan">
+      <h2>AI와 함께 소설 쓰기</h2>
+      <p class="muted small">주인공과 줄거리를 적으면 AI가 인물과 장 구성을 설계하고 짧은 단편 초고를 씁니다. 다 쓰면 그 초고를 함께 고쳐 나가요.</p>
+      <div class="grid2">
+        <label>주인공 이름 <input name="protagonist" required maxlength="40" placeholder="예) 한서윤"></label>
+        <label>원하는 제목 <span class="muted small">(선택)</span><input name="title" maxlength="100"></label>
+        <label>장르 <input name="genre" maxlength="40" placeholder="예) 미스터리, 로맨스, SF"></label>
+        <label>분량
+          <select name="chapters">
+            <option value="3" selected>짧은 단편 · 3장 (약 7천 자)</option>
+            <option value="5">단편 · 5장 (약 1만 2천 자)</option>
+            <option value="8">중편 · 8장 (약 2만 자)</option>
+          </select>
+        </label>
+      </div>
+      <label>배경 <input name="setting" maxlength="300" placeholder="예) 1990년대 부산의 헌책방 골목"></label>
+      <label>분위기·문체 <input name="tone" maxlength="120" placeholder="예) 담담한 1인칭, 짧은 문장"></label>
+      <label>줄거리·아이디어 <textarea name="synopsis" rows="5" required maxlength="3000" placeholder="무슨 일이 일어나는지, 어떻게 끝났으면 하는지 자유롭게 적으세요."></textarea></label>
+      <label class="check"><input type="checkbox" name="preview"> 설계도를 먼저 보고 시작할게요</label>
+      <div class="row space">
+        <button type="button" id="plan-sample" class="link-btn">예시로 채우기</button>
+        <div class="row gap">
+          <button type="button" class="js-close">취소</button>
+          <button type="submit" class="primary">소설 쓰기 시작</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div id="plan-result" hidden>
+    <h2 id="plan-result-title">설계 중…</h2>
+    <p id="plan-progress" class="muted"></p>
+    <div id="plan-preview" class="plan-preview"></div>
+    <div class="row space">
+      <button type="button" id="plan-back" class="link-btn">설정 고치기</button>
+      <div class="row gap">
+        <button type="button" id="plan-cancel">취소</button>
+        <button type="button" id="plan-retry" hidden>다시 설계</button>
+        <button type="button" id="plan-go" class="primary" hidden>이대로 쓰기</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 내보내기 -->
+<dialog id="dlg-export" class="dialog">
+  <form id="form-export">
+    <h2>내보내기</h2>
+    <div class="radio-list" role="radiogroup" aria-label="형식">
+      <label><input type="radio" name="format" value="docx" checked> <strong>Word 문서 (.docx)</strong> <span class="muted small">— 공모전·출판사 제출, 한글·Pages에서도 열림</span></label>
+      <label><input type="radio" name="format" value="txt"> <strong>텍스트 (.txt)</strong></label>
+      <label><input type="radio" name="format" value="md"> <strong>마크다운 (.md)</strong></label>
+    </div>
+    <fieldset id="docx-options" class="grid2">
+      <legend class="muted small">Word 서식</legend>
+      <label>글꼴 <select name="font"><option value="serif">바탕 (명조)</option><option value="sans">맑은 고딕</option></select></label>
+      <label>글자 크기 <select name="sizePt"><option value="10">10pt</option><option value="10.5">10.5pt</option><option value="11" selected>11pt</option><option value="12">12pt</option></select></label>
+      <label>줄 간격 <select name="lineSpacing"><option value="1.5">1.5</option><option value="1.6" selected>1.6</option><option value="1.8">1.8</option><option value="2">2.0</option></select></label>
+      <label class="check"><input type="checkbox" name="indent" checked> 문단 첫 줄 들여쓰기</label>
+    </fieldset>
+    <p class="muted small">장마다 새 쪽에서 시작하고, 원고의 한 줄이 한 문단이 됩니다.</p>
+    <div class="row end gap">
+      <button type="button" class="js-close">취소</button>
+      <button type="submit" class="primary">내보내기…</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 설정 -->
+<dialog id="dlg-settings" class="dialog">
+  <h2>설정</h2>
+  <section class="settings-sec">
+    <h3>Claude Code</h3>
+    <div id="set-status" class="status-card"></div>
+    <div class="row gap">
+      <button type="button" id="set-recheck">다시 확인</button>
+      <button type="button" id="set-install" class="link-btn">설치 안내 열기</button>
+    </div>
+  </section>
+  <section class="settings-sec">
+    <h3>모델</h3>
+    <select id="set-model" aria-label="모델">
+      <option value="default">Claude Code 기본값</option>
+      <option value="opus">Opus (가장 좋은 글, 사용량 많음)</option>
+      <option value="sonnet">Sonnet (균형)</option>
+      <option value="haiku">Haiku (빠름, 사용량 적음)</option>
+    </select>
+  </section>
+  <section class="settings-sec">
+    <h3>작품 폴더</h3>
+    <p id="set-library" class="path small"></p>
+    <button type="button" id="set-choose-library">변경…</button>
+  </section>
+  <div class="row end"><button type="button" class="js-close primary">닫기</button></div>
+</dialog>
+
+<!-- 확인 -->
+<dialog id="dlg-confirm" class="dialog narrow">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-body"></p>
+  <div class="row end gap">
+    <button type="button" id="confirm-no">취소</button>
+    <button type="button" id="confirm-yes" class="primary">확인</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

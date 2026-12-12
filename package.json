@@ -1,0 +1,69 @@
+{
+  "name": "nado",
+  "productName": "NADO",
+  "version": "0.2.0",
+  "private": true,
+  "description": "NADO(Novel Assistant for Drafting & Outlining) — 내 컴퓨터의 Claude Code와 함께 쓰는 맥용 소설 제작 도우미",
+  "homepage": "https://github.com/sepiro2000/nado",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sepiro2000/nado.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sepiro2000/nado/issues"
+  },
+  "type": "module",
+  "main": "src/main/main.mjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e/run.mjs",
+    "check": "node --check src/main/main.mjs && node --check src/main/library.mjs && node --check src/main/ai.mjs && node --check src/main/claude-runner.mjs && node --check src/main/docx.mjs && node --check src/renderer/app.js && node --check src/main/preload.cjs",
+    "dist:mac": "electron-builder --mac -c.mac.identity=-",
+    "dist:mac:signed": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "io.github.sepiro2000.nado",
+    "productName": "NADO",
+    "artifactName": "NADO-${version}-${arch}.${ext}",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

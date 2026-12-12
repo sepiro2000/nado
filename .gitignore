@@ -1,0 +1,21 @@
+node_modules/
+dist/
+out/
+coverage/
+.nyc_output/
+*.log
+*.tmp
+
+# 비밀값이 들어갈 수 있는 로컬 설정
+.env*
+.npmrc
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS·편집기
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+*.swp
